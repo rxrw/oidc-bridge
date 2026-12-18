@@ -1,0 +1,13 @@
+.env*
+*.json
+!config.example.json
+*.pem
+*.key
+dist/
+pocket-bridge
+*.test
+!ragflow-public.pem
+
+oidc-bridge
+/state/
+*.enc

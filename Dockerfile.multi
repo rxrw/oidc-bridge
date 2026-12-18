@@ -1,0 +1,7 @@
+FROM scratch
+ARG TARGETARCH
+COPY --chmod=0555 dist/bridge-${TARGETARCH} /bridge
+COPY --chmod=0444 dist/roots.pem /roots.pem
+ENV SSL_CERT_FILE=/roots.pem
+USER 65532:65532
+ENTRYPOINT ["/bridge"]

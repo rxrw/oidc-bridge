@@ -1,0 +1,7 @@
+*
+!dist/
+!dist/bridge
+!dist/roots.pem
+
+!dist/bridge-amd64
+!dist/bridge-arm64

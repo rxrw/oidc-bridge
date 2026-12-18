@@ -1,0 +1,22 @@
+services:
+  bridge:
+    image: "${BRIDGE_IMAGE:-ghcr.io/rxrw/oidc-bridge:latest}"
+    user: "${BRIDGE_UID:-65532}:${BRIDGE_GID:-65532}"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - type: bind
+        source: ${BRIDGE_CONFIG:?set absolute config path}
+        target: /run/bridge.json
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      private:
+        aliases: ["${BRIDGE_ALIAS:?set unique service alias}"]
+networks:
+  private:
+    external: true
+    name: ${BRIDGE_NETWORK:?set private network}

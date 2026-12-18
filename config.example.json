@@ -1,0 +1,9 @@
+{
+  "Mode": "gate",
+  "Site": "https://app.example.org",
+  "Issuer": "https://id.example.org",
+  "Backend": "http://app:3000",
+  "Client": "CHANGE_ME",
+  "Secret": "CHANGE_ME",
+  "Owner": "CHANGE_ME"
+}

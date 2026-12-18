@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OIDC Bridge · 登录管理</title><link rel="stylesheet" href="/_pocket/tabler.css"></head>
+<body><div class="page"><header class="navbar navbar-dark bg-dark"><div class="container-xl">
+<a class="navbar-brand" href="/"><span class="avatar avatar-sm bg-blue text-white me-2">PB</span>OIDC Bridge</a>
+<form method="post" action="/_pocket/logout"><button class="btn btn-ghost-light">退出管理会话</button></form></div></header>
+<main class="container-xl py-4">
+<div class="page-header mb-4"><div class="row align-items-center"><div class="col"><div class="page-pretitle">OIDC / 管理员</div><h1 class="page-title">登录管理</h1></div>
+{{if .Vault}}<div class="col-auto"><a href="#people" class="btn btn-primary">管理账号绑定</a></div>{{end}}</div></div>
+<div class="row row-cards mb-4">
+<div class="col-6 col-md-4"><div class="card card-body"><div class="subheader">已启用应用</div><div class="h1 mb-0">{{.Enabled}} <span class="text-secondary fs-3">/ {{len .Rows}}</span></div></div></div>
+<div class="col-6 col-md-4"><div class="card card-body"><div class="subheader">有效桥接会话</div><div class="h1 mb-0">{{.Total}}</div></div></div>
+<div class="col-md-4"><div class="card card-body"><div class="subheader">额外账号绑定</div><div class="h1 mb-0">{{len .Members}}</div></div></div>
+</div>
+<section class="card mb-4"><h2 class="card-header card-title">应用入口</h2>
+<div class="list-group list-group-flush">
+{{range $h,$v:=.Rows}}<div class="list-group-item py-3"><div class="row align-items-center g-3">
+<div class="col-auto"><span class="avatar bg-{{if eq .Mode "dify"}}blue{{else if eq .Mode "metabase"}}azure{{else if eq .Mode "ragflow"}}indigo{{else}}teal{{end}}-lt">{{slice .Name 0 1}}</span></div>
+<div class="col"><a class="fw-bold text-reset" href="{{.Site}}" target="_blank" rel="noopener noreferrer">{{.Name}} ↗</a><div class="text-secondary">{{$h}}</div></div>
+<div class="col-auto col-md-2"><span class="status {{if .Paused}}status-orange">已暂停{{else}}status-green">已启用{{end}}</span></div>
+<div class="col col-md-3 text-secondary">{{if eq .Mode "skillhub"}}会话由应用管理{{else}}{{.Active}} 个有效桥接会话{{end}}</div>
+<div class="col-auto"><form method="post" action="/set"><input type="hidden" name="host" value="{{$h}}"><input type="hidden" name="csrf" value="{{$.Token}}">{{if .Paused}}<button class="btn btn-primary" name="action" value="resume">恢复登录</button>{{else}}<button class="btn btn-outline-secondary" name="action" value="pause">暂停登录</button>{{end}}</form></div>
+</div></div>{{end}}</div>
+<div class="card-footer text-secondary">暂停只阻止新登录，不影响已有会话和原生接口。</div></section>
+{{if .Vault}}<section class="card" id="people"><h2 class="card-header card-title">账号绑定</h2>
+<div class="row g-0"><div class="col-lg-7"><div class="card-body">
+<h3>额外授权</h3><p class="text-secondary">默认管理员由服务器配置，不在此列表。撤销会清除对应的桥接会话；SkillHub 已签发的会话需在应用内注销。</p>
+{{range .Members}}<form method="post" action="/set" class="border-top py-3">
+<div class="d-flex justify-content-between"><strong class="text-break">{{.Username}}</strong><span class="badge bg-blue-lt">{{if .Ready}}已配置{{else}}待首次绑定{{end}}</span></div>
+<div class="text-secondary text-break my-2">{{.Host}} · {{.Subject}}</div>
+<input type="hidden" name="csrf" value="{{$.Token}}"><input type="hidden" name="host" value="{{.Host}}"><input type="hidden" name="subject" value="{{.Subject}}"><input type="hidden" name="version" value="{{.Version}}">
+<details><summary class="text-danger">撤销授权</summary><button class="btn btn-danger btn-sm mt-2" name="action" value="remove">确认撤销此绑定</button></details></form>
+{{else}}<div class="empty"><div class="empty-title">尚未添加其他用户</div><p class="empty-subtitle text-secondary">每次授权只对一个应用生效。</p></div>{{end}}</div></div>
+<form method="post" action="/set" class="col-lg-5 bg-body-tertiary"><div class="card-body"><h3>新增绑定</h3>
+<input type="hidden" name="csrf" value="{{.Token}}">
+<label class="form-label" for="host">应用</label><select class="form-select mb-3" name="host" id="host" required><option value="">选择应用</option>{{range $h,$v:=.Rows}}<option value="{{$h}}">{{.Name}} · {{$h}}</option>{{end}}</select>
+<label class="form-label" for="subject">OIDC 用户标识（sub）</label><input class="form-control mb-3" name="subject" id="subject" required autocomplete="off">
+<label class="form-label" for="username">应用内用户名或邮箱</label><input class="form-control mb-3" name="username" id="username" required autocomplete="off">
+<label class="form-label" for="userid">应用用户 ID（仅 SkillHub 必填）</label><input class="form-control mb-3" name="userid" id="userid">
+<label class="form-label" for="password">应用密码（选填）</label><input class="form-control" type="password" name="password" id="password" autocomplete="new-password"><p class="form-hint">留空时，用户首次通过 OIDC 登录后自行输入该账号的密码。</p>
+<button class="btn btn-primary w-100" name="action" value="grant">保存绑定</button></div></form></div></section>{{end}}</main></div></body></html>
